@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-30T09:34:21.250654Z",
+  "_captured_run_id": "r_c2f0906b201f474cac71e7d6d75a00fb",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.NHEFS has 60 observations and 17 variables.",
+    "NOTE: The data set WORK.NHEFS has 60 observations and 18 variables.",
+    "NOTE: Algorithm converged."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

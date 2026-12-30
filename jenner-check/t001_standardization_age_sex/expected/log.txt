@@ -1,0 +1,138 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock NHEFS extract (60 simulated subjects) standing in for lab.nhefs */
+5          libname lab ".";
+NOTE: Libref LAB was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_c2f0906b201f474cac71e7d6d75a00fb
+6          data lab.nhefs;
+7            input seqn qsmk sex race age education exercise active smokeintensity smkintensity82_71 smokeyrs wt71 wt82 wt82_71 death yrdth modth;
+8            datalines;
+69         ;
+70         run;
+
+NOTE: The data set LAB.NHEFS has 60 observations and 17 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+71
+72         /*Read in the data*/
+73         data nhefs;
+74         set lab.nhefs;
+75         run;
+
+NOTE: There were 60 observations read from the data set LAB.NHEFS.
+NOTE: The data set WORK.NHEFS has 60 observations and 17 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+76
+77         /*create an indicator for missing outcomes*/
+78         data nhefs;
+79         set nhefs;
+80         cens = (wt82 eq .);
+81         run;
+
+NOTE: There were 60 observations read from the data set WORK.NHEFS.
+NOTE: The data set WORK.NHEFS has 60 observations and 18 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+82
+83         /**************************************************************
+84         /*Standardization over age group*/
+85         /**************************************************************/;
+86         /*Create age group and product term*/
+87         data nhefs;
+88         set nhefs;
+89         older = .;
+90         if age > 50 then older = 1;
+91         else if .< age le 50 then older = 0;
+92         qsmkolder = qsmk*older;
+93         run;
+
+NOTE: There were 60 observations read from the data set WORK.NHEFS.
+NOTE: The data set WORK.NHEFS has 60 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+94
+95         /*Fit a model for weight given smoking cessation and age: E[Y|A, L]= ?0 + ?1 A + ?2 L + ?3 AL*/
+96         proc genmod data = nhefs;
+97         	model wt82_71 = qsmk older qsmkolder ;
+98         run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was estimated by maximum likelihood.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+99         quit;
+100        /*Calculate strata prevalence*/
+101        proc freq data = nhefs;
+102        where cens = 0;
+103        tables older /norow nocol;
+104        run;
+NOTE: There were 53 observations read from the data set WORK.NHEFS.
+      WHERE cens=0;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+105
+106        /**************************************************************
+107        /*Standardization over sex and age group*/
+108        /**************************************************************/;
+109        /*Create product terms*/
+110        data nhefs;
+111        set nhefs;
+112        	qsmksex = sex*qsmk;
+113        	sexolder = sex*older;
+114        	qsmksexolder = qsmk*sex*older;
+115        run;
+
+NOTE: There were 60 observations read from the data set WORK.NHEFS.
+NOTE: The data set WORK.NHEFS has 60 observations and 23 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+116        /*Fit a model for weight given smoking cessation, age group, sex, and all possible product terms*/
+117        proc genmod data = nhefs;
+118        	model wt82_71 = qsmk older sex qsmkolder qsmksex sexolder qsmksexolder;
+119        run;
+NOTE: Algorithm converged.
+NOTE: The scale parameter was estimated by maximum likelihood.
+NOTE: PROCEDURE GENMOD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+120        quit;
+121
+122        /*Calculate strata prevalence*/
+123        proc freq data = nhefs;
+124        where cens = 0;
+125        tables sex*older /norow nocol;
+126        run;
+NOTE: There were 53 observations read from the data set WORK.NHEFS.
+      WHERE cens=0;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+127

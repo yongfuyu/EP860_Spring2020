@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_standardization_age_sex",
+  "source_file": "GFormula.sas",
+  "source_blob_sha": "03db065f5e112bee857c39bab560f23a35d8779e",
+  "source_commit": "3198e52225766257748e983482d03bb82b616d26",
+  "notes": "Standardization over age group and sex (GENMOD + FREQ) on a 60-row simulated NHEFS extract; libname path replaced by a simulated lab.nhefs datalines step; analysis statements unchanged"
+}
